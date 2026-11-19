@@ -8,18 +8,22 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+
 
 // OptIn is to help prevent errors during the basic set up, once ViewModel and Event Flow is properly built, will be removed.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     // Screen Switch Events
+    viewModel: HomeViewModel = viewModel(),
     onCreatePostClick: () -> Unit,
     onSearchClick: () -> Unit,
     onPostClick: (String) -> Unit
 ) {
-    // Placeholder
-    val mockPostIds = listOf("post_101", "post_102", "post_103")
+//    // Placeholder
+//    val mockPostIds = listOf("post_101", "post_102", "post_103")
+    val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
         topBar = {
@@ -40,43 +44,60 @@ fun HomeScreen(
             }
         }
     ) { paddingValues ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(16.dp)
         ) {
-            Text(
-                text = "Recent Community Recommendations",
-                style = MaterialTheme.typography.titleMedium
-            )
-
-            // LazyColumn acting as Feed Container Placeholder
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(mockPostIds) { postId ->
-                    Card(
-                        onClick = { onPostClick(postId) },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp)
+            when (val state = uiState) {
+                is HomeUIState.Loading -> {
+                    // Loading Indicator While Updating
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                }
+                is HomeUIState.Error -> {
+                    Text(
+                        text = "Error loading posts: ${state.message}",
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+                is HomeUIState.Success -> {
+                    if (state.posts.isEmpty()) {
+                        // Empty State
+                        Text(
+                            text = "No reviews yet! Tap + to add the first UVA spot.",
+                            modifier = Modifier.align(Alignment.Center),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                text = "Restaurant Review ($postId)",
-                                style = MaterialTheme.typography.titleSmall
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = "Tap to view full details and comments...",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            items(state.posts) { post ->
+                                Card(
+                                    onClick = { onPostClick(post.id) },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp)
+                                    ) {
+                                        Text(
+                                            text = post.restaurantName,
+                                            style = MaterialTheme.typography.titleMedium
+                                        )
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = post.reviewText,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
