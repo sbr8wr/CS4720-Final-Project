@@ -6,7 +6,9 @@ data class Post(
     val reviewText: String = "",
     val author: String = "",
     val likes: Int = 0,
-    val dislikes: Int = 0
+    val dislikes: Int = 0,
+    val category: String = "",
+    val rating: Double = 0.0,
 ) {
     // Calculate Like / Dislike Ratio
     val LikeRatio: Double
