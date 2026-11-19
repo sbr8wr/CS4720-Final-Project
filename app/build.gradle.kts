@@ -87,4 +87,6 @@ dependencies {
 
     // Navigation for Basic Screen Transfers for Demo. To Be Removed and Replaced With Actual Logic.
     implementation("androidx.navigation:navigation-compose:2.8.5")
+    // Icons?
+    implementation("androidx.compose.material:material-icons-core")
 }

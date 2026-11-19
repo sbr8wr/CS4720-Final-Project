@@ -76,7 +76,7 @@ fun AppNavGraph() {
         // 3. Create Post Screen
         composable(AppScreens.CREATE_POST) {
             CreatePostScreen(
-                onPostUploaded = {
+                onBackClick = {
                     navController.popBackStack()
                 }
             )
