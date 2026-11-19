@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "925443109614",
+    "project_id": "cs4720-final-project-e0b96",
+    "storage_bucket": "cs4720-final-project-e0b96.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:925443109614:android:82e10fb53e6988fb00f9ff",
+        "android_client_info": {
+          "package_name": "edu.virginia.cs4720.finalproject"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "925443109614-6tj21v422kmvupmgsp5e2ff29ftrg6de.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA2lZusQS6w4MmTyRyOho-ic8sCnNU6sus"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "925443109614-6tj21v422kmvupmgsp5e2ff29ftrg6de.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
