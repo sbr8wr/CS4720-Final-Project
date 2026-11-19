@@ -21,8 +21,7 @@ fun HomeScreen(
     onSearchClick: () -> Unit,
     onPostClick: (String) -> Unit
 ) {
-//    // Placeholder
-//    val mockPostIds = listOf("post_101", "post_102", "post_103")
+    // UI State
     val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(

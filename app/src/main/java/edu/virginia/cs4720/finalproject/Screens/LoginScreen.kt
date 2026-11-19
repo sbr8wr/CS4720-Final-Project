@@ -1,81 +1,110 @@
 package edu.virginia.cs4720.finalproject.Screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
+    // ViewModel Setup
+    viewModel: LoginViewModel = viewModel(),
     // Login Events
     onLoginSuccess: () -> Unit,
     onGoogleSignInClick: () -> Unit = {}
 ) {
-    // Placeholders
+    // UI State
+    val uiState by viewModel.uiState.collectAsState()
+
     var email by remember {mutableStateOf("")}
     var password by remember {mutableStateOf("")}
 
-    // Background
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
-    ) {
-        Column(
+    // Navigate to Home Automatically when Success state is reached
+    LaunchedEffect(uiState) {
+        if (uiState is LoginUIState.Success) {
+            onLoginSuccess()
+        }
+    }
+
+    // UI (What Screen Looks Like)
+    Scaffold(
+        topBar = {
+            TopAppBar(title = { Text("UVA Restaurant App") })
+        }
+    ) { paddingValues ->
+        Box(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(paddingValues)
                 .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+            contentAlignment = Alignment.Center
         ) {
-            // App Title
-            Text(
-                text = "UVA Restaurant Recommendations - HooEats",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "Welcome!",
+                    style = MaterialTheme.typography.headlineMedium
+                )
 
-        Spacer(modifier = Modifier.height(32.dp))
+                // Email Input Text Field
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = { email = it },
+                    label = { Text("Email (e.g., abc1z@virginia.edu)") },
+                    modifier = Modifier.fillMaxWidth()
+                )
 
-        // Email Text Field
-        OutlinedTextField(
-            value = email,
-            onValueChange = {email = it},
-            label = {Text("Email")},
-            modifier = Modifier.fillMaxWidth()
-        )
+                // Password Input Text Field
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it },
+                    label = { Text("Password") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth()
+                )
 
-        Spacer(modifier = Modifier.height(16.dp))
+                // Error Message
+                if (uiState is LoginUIState.Error) {
+                    Text(
+                        text = (uiState as LoginUIState.Error).message,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
 
-        // Password Text Field
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text("Password") },
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(24.dp))
+                // Login Button
+                Button(
+                    onClick = { viewModel.login(email, password) },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = uiState !is LoginUIState.Loading
+                ) {
+                    // Loading Indicator
+                    if (uiState is LoginUIState.Loading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    } else {
+                        Text("Log In")
+                    }
+                }
 
-        // Standard Email Login Button (Triggers Navigation to Home)
-        Button(
-            onClick = onLoginSuccess,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Login")
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Google Sign-In Button
-        OutlinedButton(
-            onClick = onGoogleSignInClick,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Sign In with Google")
+                // Sign Up Alternative Button
+                TextButton(
+                    onClick = { viewModel.signUp(email, password) },
+                    enabled = uiState !is LoginUIState.Loading
+                ) {
+                    Text("Don't have an account? Sign Up")
+                }
+            }
         }
     }
 }
