@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "925443109614-242ierdsjs8dqqlkneq4s7i355hj22jb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "edu.virginia.cs4720.finalproject",
+            "certificate_hash": "68e6247bca9ee41ce1f3065688f2c6583f6da0a8"
+          }
+        },
+        {
           "client_id": "925443109614-6tj21v422kmvupmgsp5e2ff29ftrg6de.apps.googleusercontent.com",
           "client_type": 3
         }

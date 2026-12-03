@@ -1,10 +1,12 @@
 package edu.virginia.cs4720.finalproject.DataStorage
 
-import com.google.firebase.Timestamp
+import com.google.firebase.firestore.DocumentId
 
 data class Comment(
+    @DocumentId
     val id: String = "",
-    val commentText: String = "",
-    val author: String = "",
-    val timestamp: Timestamp? = null
+    val authorId: String = "",
+    val authorEmail: String = "",
+    val text: String = "",
+    val timestamp: Long = System.currentTimeMillis()
 )

@@ -1,104 +1,191 @@
 package edu.virginia.cs4720.finalproject.Screens
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import edu.virginia.cs4720.finalproject.DataStorage.Post
 
-
-// OptIn is to help prevent errors during the basic set up, once ViewModel and Event Flow is properly built, will be removed.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    // Screen Switch Events
-    viewModel: HomeViewModel = viewModel(),
-    onCreatePostClick: () -> Unit,
-    onSearchClick: () -> Unit,
-    onPostClick: (String) -> Unit
+    viewModel: AppViewModel,
+    onNavigateToCreate: () -> Unit,
+    onNavigateToSearch: () -> Unit,
+    onNavigateToDetails: (String) -> Unit,
+    onSignOut: () -> Unit
 ) {
-    // UI State
-    val uiState by viewModel.uiState.collectAsState()
+    val posts by viewModel.posts.collectAsState()
+    val currentUserId = viewModel.currentUserId ?: ""
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("UVA Restaurant Feed") },
+                title = { Text("HoosHungry Feed", fontWeight = FontWeight.Bold) },
                 actions = {
-                    // Search Bar
-                    TextButton(onClick = onSearchClick) {
-                        Text("Search")
+                    IconButton(onClick = onNavigateToSearch) {
+                        Icon(Icons.Default.Search, contentDescription = "Search Restaurants")
+                    }
+                    IconButton(onClick = onSignOut) {
+                        Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Sign Out")
                     }
                 }
             )
         },
         floatingActionButton = {
-            // Create Post Button
-            FloatingActionButton(onClick = onCreatePostClick) {
-                Text("+")
+            FloatingActionButton(onClick = onNavigateToCreate) {
+                Icon(Icons.Default.Add, contentDescription = "Create Review")
             }
         }
     ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp)
-        ) {
-            when (val state = uiState) {
-                is HomeUIState.Loading -> {
-                    // Loading Indicator While Updating
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                }
-                is HomeUIState.Error -> {
-                    Text(
-                        text = "Error loading posts: ${state.message}",
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.align(Alignment.Center)
+        if (posts.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "No reviews yet. Tap + to post the first one!",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                items(posts, key = { it.id }) { post ->
+                    PostCard(
+                        post = post,
+                        currentUserId = currentUserId,
+                        onLikeClick = { viewModel.toggleLike(post.id) },
+                        onDislikeClick = { viewModel.toggleDislike(post.id) },
+                        onCardClick = { onNavigateToDetails(post.id) }
                     )
                 }
-                is HomeUIState.Success -> {
-                    if (state.posts.isEmpty()) {
-                        // Empty State
+            }
+        }
+    }
+}
+
+@Composable
+fun PostCard(
+    post: Post,
+    currentUserId: String,
+    onLikeClick: () -> Unit,
+    onDislikeClick: () -> Unit,
+    onCardClick: () -> Unit
+) {
+    val isLiked = post.likedBy.contains(currentUserId)
+    val isDisliked = post.dislikedBy.contains(currentUserId)
+    val decodedBitmap = remember(post.imageBase64) {
+        ImageUtils.base64ToBitmap(post.imageBase64)
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCardClick() },
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = post.restaurantName,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    if (post.cuisine.isNotBlank()) {
                         Text(
-                            text = "No reviews yet! Tap + to add the first UVA spot.",
-                            modifier = Modifier.align(Alignment.Center),
-                            style = MaterialTheme.typography.bodyLarge
+                            text = post.cuisine,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
                         )
-                    } else {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            items(state.posts) { post ->
-                                Card(
-                                    onClick = { onPostClick(post.id) },
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp)
-                                    ) {
-                                        Text(
-                                            text = post.restaurantName,
-                                            style = MaterialTheme.typography.titleMedium
-                                        )
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Text(
-                                            text = post.reviewText,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                            }
-                        }
                     }
+                }
+                Text(
+                    text = "★".repeat(post.rating) + "☆".repeat(5 - post.rating),
+                    color = MaterialTheme.colorScheme.secondary,
+                    style = MaterialTheme.typography.titleSmall
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            if (decodedBitmap != null) {
+                Image(
+                    bitmap = decodedBitmap.asImageBitmap(),
+                    contentDescription = "Food Photo",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .clip(RoundedCornerShape(8.dp)),
+                    contentScale = ContentScale.Crop
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            Text(
+                text = post.reviewText,
+                style = MaterialTheme.typography.bodyMedium
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "By ${post.authorEmail.substringBefore("@")}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onLikeClick) {
+                        Icon(
+                            imageVector = Icons.Default.ThumbUp,
+                            contentDescription = "Like",
+                            tint = if (isLiked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Text(text = "${post.likedBy.size}", style = MaterialTheme.typography.labelMedium)
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    IconButton(onClick = onDislikeClick) {
+                        Icon(
+                            imageVector = Icons.Default.ThumbDown,
+                            contentDescription = "Dislike",
+                            tint = if (isDisliked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Text(text = "${post.dislikedBy.size}", style = MaterialTheme.typography.labelMedium)
                 }
             }
         }

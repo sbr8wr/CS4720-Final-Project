@@ -1,131 +1,348 @@
 package edu.virginia.cs4720.finalproject.Screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.core.content.ContextCompat
+import edu.virginia.cs4720.finalproject.DataStorage.RestaurantElement
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreatePostScreen(
-    viewModel: CreatePostViewModel = viewModel(),
-    onBackClick: () -> Unit
+    viewModel: AppViewModel,
+    editPostId: String?,
+    onNavigateBack: () -> Unit
 ) {
-    var restaurantName by remember { mutableStateOf("") }
-    var reviewText by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf("The Corner") }
-    var rating by remember { mutableStateOf(4f) }
+    val context = LocalContext.current
+    val isEditing = editPostId != null
+    val coroutineScope = rememberCoroutineScope()
 
-    val categories =
-        listOf("The Corner", "Elliewood", "Downtown Mall", "On-Grounds", "North Grounds")
-    val uiState by viewModel.uiState.collectAsState()
+    var restaurantName by rememberSaveable { mutableStateOf("") }
+    var cuisine by rememberSaveable { mutableStateOf("") }
+    var reviewText by rememberSaveable { mutableStateOf("") }
+    var rating by rememberSaveable { mutableStateOf(5) }
+    var imageBase64 by rememberSaveable { mutableStateOf("") }
+    var capturedBitmap by remember { mutableStateOf<Bitmap?>(null) }
 
-    // Automatically Go to Home When Post Is Created
-    LaunchedEffect(uiState) {
-        if (uiState is CreatePostUIState.Success) {
-            onBackClick()
+    var showDropdown by remember { mutableStateOf(false) }
+
+    // Fetch GPS location on launch and load post if editing
+    LaunchedEffect(Unit) {
+        viewModel.fetchUserLocation(context)
+        if (isEditing && editPostId != null) {
+            val post = viewModel.posts.first().find { it.id == editPostId }
+            if (post != null) {
+                restaurantName = post.restaurantName
+                cuisine = post.cuisine
+                reviewText = post.reviewText
+                rating = post.rating
+                imageBase64 = post.imageBase64
+                capturedBitmap = ImageUtils.base64ToBitmap(post.imageBase64)
+            }
         }
     }
 
-    // UI
+// Location runtime permission launcher
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val granted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (granted) {
+            viewModel.fetchUserLocation(context)
+        } else {
+            Toast.makeText(context, "Location permission is required to tag restaurants", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // Request location permissions on launch
+    LaunchedEffect(Unit) {
+        val fineLocationCheck = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
+        val coarseLocationCheck = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION)
+
+        if (fineLocationCheck == PackageManager.PERMISSION_GRANTED || coarseLocationCheck == PackageManager.PERMISSION_GRANTED) {
+            viewModel.fetchUserLocation(context)
+        } else {
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        }
+
+        if (isEditing && editPostId != null) {
+            val post = viewModel.posts.first().find { it.id == editPostId }
+            if (post != null) {
+                restaurantName = post.restaurantName
+                cuisine = post.cuisine
+                reviewText = post.reviewText
+                rating = post.rating
+                imageBase64 = post.imageBase64
+                capturedBitmap = ImageUtils.base64ToBitmap(post.imageBase64)
+            }
+        }
+    }
+
+    // Camera launcher contract
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicturePreview()
+    ) { bitmap: Bitmap? ->
+        if (bitmap != null) {
+            capturedBitmap = bitmap
+            imageBase64 = ImageUtils.bitmapToBase64(bitmap)
+        }
+    }
+
+    // Camera runtime permission launcher
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            cameraLauncher.launch(null)
+        } else {
+            Toast.makeText(context, "Camera permission is required to take food photos", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("New UVA Food Review") },
+                title = { Text(if (isEditing) "Edit Review" else "New UVA Food Review", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = onBackClick) {
+                    IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 }
             )
         }
     ) { paddingValues ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Restaurant Name Input Text Field
-            OutlinedTextField(
-                value = restaurantName,
-                onValueChange = { restaurantName = it },
-                label = { Text("Restaurant Name (e.g., Boylan Heights)") },
-                modifier = Modifier.fillMaxWidth()
-            )
+            item {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight(),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp)
+                    ) {
+                        Text(
+                            text = "Tap map to tag review location:",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
 
-            // Location Input Text Field
-            Text("Location Area", style = MaterialTheme.typography.bodyMedium)
-            // Changed From Row to FlowRow, allows categories to wrap onto a second line if there are a lot.
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                categories.forEach { category ->
-                    FilterChip(
-                        selected = selectedCategory == category,
-                        onClick = { selectedCategory = category },
-                        label = { Text(category) }
+                        // Constrain map height so it doesn't overlap text fields
+                        LocationPickerMap(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp),
+                            initialLatitude = viewModel.currentLatitude ?: 38.0293,
+                            initialLongitude = viewModel.currentLongitude ?: -78.4767,
+                            onLocationSelected = { lat, lon ->
+                                viewModel.updateSelectedLocation(lat, lon)
+                            }
+                        )
+                    }
+                }
+            }
+            // Restaurant Name with OpenStreetMap autocomplete
+            item {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    OutlinedTextField(
+                        value = restaurantName,
+                        onValueChange = {
+                            restaurantName = it
+                            if (it.length >= 2) {
+                                viewModel.searchRestaurants(it)
+                                showDropdown = true
+                            } else {
+                                showDropdown = false
+                            }
+                        },
+                        label = { Text("Restaurant Name (Charlottesville)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        trailingIcon = {
+                            Icon(Icons.Default.LocationOn, contentDescription = "GPS Tagged")
+                        }
                     )
+
+                    if (showDropdown && viewModel.restaurantSuggestions.isNotEmpty()) {
+                        DropdownMenu(
+                            expanded = showDropdown,
+                            onDismissRequest = { showDropdown = false },
+                            modifier = Modifier.fillMaxWidth(0.9f)
+                        ) {
+                            viewModel.restaurantSuggestions.forEach { element: RestaurantElement ->
+                                val name = element.tags?.get("name") ?: "Unknown Restaurant"
+                                val type = element.tags?.get("cuisine") ?: "Restaurant"
+                                DropdownMenuItem(
+                                    text = { Text("$name ($type)") },
+                                    onClick = {
+                                        restaurantName = name
+                                        cuisine = type
+                                        showDropdown = false
+                                    }
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
-            // Review Input Text Field
-            OutlinedTextField(
-                value = reviewText,
-                onValueChange = { reviewText = it },
-                label = { Text("What did you order? How was it?") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(140.dp)
-            )
-
-            // Rating Text Slider
-            Text(
-                "Overall Rating: ${rating.toInt()} / 5 Stars",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Slider(
-                value = rating,
-                onValueChange = { rating = it },
-                valueRange = 1f..5f,
-                steps = 3
-            )
-
-            // Error Display
-            if (uiState is CreatePostUIState.Error) {
-                Text(
-                    text = (uiState as CreatePostUIState.Error).message,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
+            // Cuisine Tag
+            item {
+                OutlinedTextField(
+                    value = cuisine,
+                    onValueChange = { cuisine = it },
+                    label = { Text("Cuisine / Category (e.g., Burgers, Thai)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            // Rating Selector (1 to 5 Stars)
+            item {
+                Column {
+                    Text("Rating: $rating / 5 Stars", style = MaterialTheme.typography.bodyMedium)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        for (i in 1..5) {
+                            TextButton(onClick = { rating = i }) {
+                                Text(
+                                    text = if (i <= rating) "★" else "☆",
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+                }
+            }
 
-            // Publish Button
-            Button(
-                onClick = {
-                    viewModel.createPost(restaurantName, reviewText, selectedCategory, rating)
-                },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = uiState !is CreatePostUIState.Loading
-            ) {
-                if (uiState is CreatePostUIState.Loading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                } else {
-                    Text("Publish Review")
+            // Camera capture button & preview with runtime permission check
+            item {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (capturedBitmap != null) {
+                        Image(
+                            bitmap = capturedBitmap!!.asImageBitmap(),
+                            contentDescription = "Captured Photo",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp),
+                            contentScale = ContentScale.Crop
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            val permissionCheck = ContextCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.CAMERA
+                            )
+                            if (permissionCheck == PackageManager.PERMISSION_GRANTED) {
+                                cameraLauncher.launch(null)
+                            } else {
+                                permissionLauncher.launch(Manifest.permission.CAMERA)
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.CameraAlt, contentDescription = "Camera")
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(if (capturedBitmap == null) "Take Food Photo" else "Retake Photo")
+                    }
+                }
+            }
+
+            // Review Text
+            item {
+                OutlinedTextField(
+                    value = reviewText,
+                    onValueChange = { reviewText = it },
+                    label = { Text("Write your review...") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(120.dp),
+                    maxLines = 5
+                )
+            }
+
+            // Submit Button
+            item {
+                Button(
+                    onClick = {
+                        if (restaurantName.isBlank() || reviewText.isBlank()) {
+                            Toast.makeText(context, "Please fill in the restaurant name and review", Toast.LENGTH_SHORT).show()
+                            return@Button
+                        }
+
+                        // Explicitly launch in coroutineScope so suspend functions execute properly
+                        coroutineScope.launch {
+                            if (isEditing && editPostId != null) {
+                                viewModel.updatePost(
+                                    postId = editPostId,
+                                    restaurantName = restaurantName,
+                                    cuisine = cuisine,
+                                    reviewText = reviewText,
+                                    rating = rating,
+                                    imageBase64 = imageBase64,
+                                    onSuccess = onNavigateBack
+                                )
+                            } else {
+                                viewModel.createPost(
+                                    restaurantName = restaurantName,
+                                    cuisine = cuisine,
+                                    reviewText = reviewText,
+                                    rating = rating,
+                                    imageBase64 = imageBase64,
+                                    onSuccess = onNavigateBack
+                                )
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (isEditing) "Save Changes" else "Post Review")
                 }
             }
         }

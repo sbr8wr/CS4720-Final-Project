@@ -67,7 +67,9 @@ dependencies {
     // Firebase Firestore (Needed)
     implementation("com.google.firebase:firebase-firestore")
     // Google Sign-In for Play Services Auth or Credential Manager (Not sure if needed)
-    implementation("com.google.android.gms:play-services-auth:21.3.0")
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
     // ViewModel + Lifecycle Compose
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
@@ -81,12 +83,19 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
-    // Retrofit (For API if use Places.api)
+    // Retrofit (For API)
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
 
-    // Navigation for Basic Screen Transfers for Demo. To Be Removed and Replaced With Actual Logic.
+    // Navigation for Screen Transfers
     implementation("androidx.navigation:navigation-compose:2.8.5")
     // Icons?
     implementation("androidx.compose.material:material-icons-core")
+    implementation("androidx.compose.material:material-icons-extended:1.7.4")
+
+    // Google Places / Location
+    implementation("com.google.android.gms:play-services-location:21.3.0")
+//    implementation("com.google.android.libraries.places:places:4.0.0") <- Removed: Wanted $30 Prepayment, Switched to Overpass API.
+//    implementation("com.google.maps.android:maps-compose:6.1.2")
+    implementation("org.osmdroid:osmdroid-android:6.1.18")
 }
