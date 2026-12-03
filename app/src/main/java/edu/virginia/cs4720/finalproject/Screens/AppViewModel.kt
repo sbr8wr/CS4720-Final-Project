@@ -169,7 +169,7 @@ class AppViewModel : ViewModel() {
                 )
                 onSuccess()
             } catch (e: Exception) {
-                // Handle error if needed
+                // Fill in if issues. Not Needed?
             }
         }
     }
