@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HoosHungry — Project Blog & Capstone Showcase</title>
+  <title>HoosHungry — Project Blog &amp; Capstone Showcase</title>
   <style>
     :root {
       --navy: #1A365D;
       --navy-dark: #0F2340;
       --amber: #C05621;
+      --sage: #2F6F4E;
       --bg: #FCFBF7;
       --card: #FFFFFF;
+      --subcard: #F6F3EA;
       --border: #E5DEC9;
       --text: #1E1B16;
       --muted: #5A534A;
@@ -51,7 +53,7 @@
     }
 
     header p {
-      max-width: 660px;
+      max-width: 680px;
       margin: 0 auto 1.5rem;
       color: #E2E8F0;
     }
@@ -103,7 +105,7 @@
     }
 
     main {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       padding: 2.5rem 1.5rem 4rem;
     }
@@ -145,6 +147,48 @@
       font-size: 0.95rem;
     }
 
+    .card ul {
+      padding-left: 1.2rem;
+    }
+
+    .card li {
+      margin-bottom: 0.35rem;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .pill {
+      background: var(--subcard);
+      border: 1px solid var(--border);
+      color: var(--navy);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .pill.xp {
+      background: #EAF4EE;
+      border-color: #B7DEC6;
+      color: var(--sage);
+    }
+
+    pre.schema {
+      background: #141311;
+      color: #ECE6DD;
+      padding: 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      line-height: 1.5;
+      margin-top: 0.5rem;
+    }
+
     /* Pitch Slides Embed / Link Box */
     .slides-box {
       display: flex;
@@ -164,7 +208,7 @@
     .timeline {
       display: flex;
       flex-direction: column;
-      gap: 1.1rem;
+      gap: 1.25rem;
     }
 
     .milestone {
@@ -225,11 +269,12 @@
     <div class="badge">CS 4720 Android Capstone • UVA &amp; Charlottesville</div>
     <h1>HoosHungry</h1>
     <p>
-      A local food discovery and restaurant review Android app built for UVA students
-      and the Charlottesville community.
+      A student-focused restaurant recommendation and social review app built to help UVA students
+      spend their dining budget wisely and discover trusted spots around Grounds and Charlottesville.
     </p>
     <nav>
-      <a href="#idea">The Idea</a>
+      <a href="#idea">The Idea &amp; Pitch</a>
+      <a href="#architecture">Architecture &amp; Grace</a>
       <a href="#slides">Pitch Slides</a>
       <a href="#team">Team</a>
       <a href="#milestones">Milestone Blog</a>
@@ -246,124 +291,200 @@
   </header>
 
   <main>
-    <!-- 1. THE IDEA -->
+    <!-- 1. THE IDEA & PITCH -->
     <section id="idea">
-      <h2>1. The Idea</h2>
+      <h2>1. The Idea &amp; Motivation</h2>
+      <div class="grid" style="margin-bottom: 1.25rem;">
+        <div class="card">
+          <h3>Why HoosHungry?</h3>
+          <p style="margin-bottom: 0.7rem;">
+            With high tuition and tight student budgets, wasting money on a disappointing meal hurts.
+            Generic delivery apps and broad search engines don't reflect what UVA students actually value:
+            honest, student-tested recommendations on whether a spot in Charlottesville is worth the money.
+          </p>
+          <p>
+            HoosHungry also helps new and first-year students who are unfamiliar with Charlottesville—and
+            may not yet have a wide local friend network—find trustworthy food spots right away.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>How It Works (Social Media Model)</h3>
+          <ul>
+            <li><strong>Peer-Driven Feed:</strong> Students share food photos, star ratings, cuisine/price tags, and honest reviews.</li>
+            <li><strong>Quick Community Validation:</strong> Signed-in users rate posts with thumbs up / thumbs down and leave comment explanations.</li>
+            <li><strong>5 Core Screens:</strong> Login, Home Feed, Create/Edit Post, Post Details &amp; Comments, and Proximity/Tag Search.</li>
+            <li><strong>State Resilience:</strong> Survives screen rotation, incoming calls, and backgrounding without losing UI state.</li>
+          </ul>
+        </div>
+      </div>
+
       <div class="card">
-        <p style="margin-bottom: 0.85rem;">
-          Finding reliable, student-tested food recommendations around UVA Grounds, The Corner,
-          and Downtown Charlottesville can be hit-or-miss on generic review platforms.
-          <strong>HoosHungry</strong> gives UVA students a dedicated space to share quick food
-          reviews, star ratings, and real dish photos tagged to exact local spots.
-        </p>
-        <p>
-          Users can authenticate with Email/Password or Google Sign-In, browse a live community
-          feed with likes, dislikes, and comment threads, filter reviews by keyword and mile
-          radius using an interactive <code>osmdroid</code> map, and customize persisted settings
-          (Dark Mode, default search radius, and default map visibility) via Jetpack DataStore.
-        </p>
+        <h3>Implemented Features &amp; XP Breakdown (95 XP)</h3>
+        <p>Built on top of the core Firebase Auth, Firestore, and multi-screen requirements:</p>
+        <div class="pill-row">
+          <span class="pill xp">+25 XP • GPS Location &amp; Mile-Radius Filtering</span>
+          <span class="pill xp">+25 XP • Camera Capture &amp; Gallery Photo Uploads</span>
+          <span class="pill xp">+20 XP • External Geocoding API (Photon / OpenStreetMap)</span>
+          <span class="pill xp">+15 XP • 3 Persisted DataStore Settings (Dark Mode, Radius, Map Default)</span>
+          <span class="pill xp">+10 XP • Google Sign-In Authentication</span>
+        </div>
       </div>
     </section>
 
-    <!-- 2. PITCH SLIDES -->
+    <!-- 2. ARCHITECTURE, DATA STRUCTURE & GRACEFUL DEGRADATION -->
+    <section id="architecture">
+      <h2>2. Data Structure, Security Rules &amp; Graceful Degradation</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Cloud Firestore Schema</h3>
+          <pre class="schema">/users/{userId}
+├── uid: String (Firebase Auth UID)
+├── email: String
+├── displayName: String
+└── createdAt: Timestamp
+
+/posts/{postId}
+├── authorId: String
+├── authorEmail: String
+├── restaurantName: String
+├── cuisine: String
+├── reviewText: String
+├── rating: Int (1–5)
+├── imageBase64: String
+├── latitude: Double
+├── longitude: Double
+├── likedBy: List&lt;String&gt;
+├── dislikedBy: List&lt;String&gt;
+├── createdAt: Timestamp
+└── /comments/{commentId}
+    ├── authorId: String
+    ├── authorEmail: String
+    ├── text: String
+    └── createdAt: Timestamp</pre>
+        </div>
+
+        <div class="card">
+          <h3>Security Rules (Production Mode)</h3>
+          <ul style="margin-bottom: 1rem;">
+            <li><strong>Authenticated Access:</strong> Only signed-in users can read posts, toggle likes/dislikes, write comments, and create posts.</li>
+            <li><strong>Post Ownership:</strong> Only the original post author (<code>request.auth.uid == resource.data.authorId</code>) can edit or delete their post.</li>
+            <li><strong>Comment Moderation:</strong> Comment authors can edit or delete their own comments, and post authors can moderate comments on their posts.</li>
+          </ul>
+
+          <h3>Degrading Gracefully</h3>
+          <ul>
+            <li><strong>No Internet:</strong> Displays cached Firestore posts locally and handles network/API failures without crashing.</li>
+            <li><strong>No GPS Permission:</strong> Falls back to UVA Lawn coordinates and lets users manually tap a pin on the map.</li>
+            <li><strong>No Camera Permission:</strong> Allows gallery image selection or text-only reviews without blocking post creation.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PITCH SLIDES
     <section id="slides">
-      <h2>2. Pitch Slides</h2>
+      <h2>3. Pitch Slides</h2>
       <div class="card slides-box">
         <p>
-          Review our initial project pitch deck outlining the problem space, target users,
-          core user stories, and planned architecture:
+          Our initial project pitch deck covering the student budgeting problem, social feed solution,
+          screen flow, Firestore schema, and milestone plan:
         </p>
-        <!-- Option A: Link directly to a PDF in your repo (e.g., slides/pitch.pdf) or Google Slides -->
         <div>
           <a class="btn btn-primary" href="slides/HoosHungry_Pitch_Slides.pdf" target="_blank">
             Open Pitch Slides (PDF)
           </a>
         </div>
-        <!-- Option B: If using Google Slides (File -> Share -> Publish to web -> Embed), uncomment below:
+        If using Google Slides (File -> Share -> Publish to web -> Embed), uncomment below:
         <iframe class="slides-frame" src="YOUR_GOOGLE_SLIDES_EMBED_URL" allowfullscreen></iframe>
-        -->
       </div>
-    </section>
+    </section> -->
 
-    <!-- 3. TEAM AND WHO-DID-WHAT -->
+    <!-- 4. TEAM AND WHO-DID-WHAT -->
     <section id="team">
-      <h2>3. Team &amp; Who-Did-What</h2>
+      <h2>4. Team &amp; Who-Did-What</h2>
       <div class="grid">
         <div class="card">
           <h3>Team Member 1 Name</h3>
-          <p style="margin-bottom: 0.5rem;"><strong>Role:</strong> Backend, Auth &amp; Database</p>
+          <p style="margin-bottom: 0.5rem;"><strong>Role:</strong> Firebase Auth, Firestore &amp; Security Rules</p>
           <p>
-            Implemented Firebase Authentication (Email/Password &amp; Google Credential Manager),
-            Firestore real-time post/comment streams, transactional like/dislike counters, and
-            security rules.
+            Built Email/Password and Google Sign-In authentication flows, designed the Firestore
+            <code>/users</code> and <code>/posts/{postId}/comments</code> collections, implemented
+            real-time streams and like/dislike updates, and configured production Firestore security rules.
           </p>
         </div>
         <div class="card">
           <h3>Team Member 2 Name</h3>
-          <p style="margin-bottom: 0.5rem;"><strong>Role:</strong> Maps, Location &amp; External API</p>
+          <p style="margin-bottom: 0.5rem;"><strong>Role:</strong> GPS, Mapping &amp; External API</p>
           <p>
-            Integrated <code>osmdroid</code> interactive map pin selection, FusedLocationProvider
-            GPS tagging, radius distance filtering, and Retrofit autocomplete via the Photon geocoding API.
+            Integrated FusedLocationProvider GPS tagging, interactive <code>osmdroid</code> map pin
+            picking, mile-radius distance filtering on the Search screen, and Retrofit restaurant
+            autocomplete via the Photon API (pivoting from paid Google Places / flaky Overpass endpoints).
           </p>
         </div>
         <div class="card">
           <h3>Team Member 3 Name</h3>
-          <p style="margin-bottom: 0.5rem;"><strong>Role:</strong> UI/UX, Camera &amp; Persistence</p>
+          <p style="margin-bottom: 0.5rem;"><strong>Role:</strong> Compose UI, Camera/Gallery &amp; DataStore</p>
           <p>
-            Built Jetpack Compose screens, Material 3 custom theming, camera and gallery image
-            capture with Base64 compression, and Jetpack DataStore user preferences.
+            Designed all 5 Jetpack Compose screens and custom UVA navy/amber theming, implemented
+            camera and gallery image capture with downscaled Base64 compression, and persisted
+            Dark Mode, default search radius, and default map visibility via Jetpack DataStore.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- 4. RUNNING BLOG / MILESTONE UPDATES -->
+    <!-- 5. RUNNING BLOG / MILESTONE UPDATES -->
     <section id="milestones">
-      <h2>4. Project Blog &amp; Milestone Updates</h2>
+      <h2>5. Project Blog &amp; Milestone Updates</h2>
       <div class="card timeline">
         <div class="milestone">
-          <div class="milestone-date">Milestone 1 • Project Pitch &amp; Setup</div>
-          <h3>Architecture &amp; Navigation Scaffold</h3>
+          <div class="milestone-date">Nov 14 • Milestone 1: Basic Foundation</div>
+          <h3>Screens, Navigation Flow &amp; Firebase Integration</h3>
           <p>
-            Defined core user stories, set up the MVVM project structure in Kotlin with Jetpack
-            Compose, configured Firebase Auth/Firestore, and built the initial Navigation Compose graph.
+            Built the core Jetpack Compose screens (Login, Home, Create Post, Post Details, Search),
+            wired screen transitions with Navigation Compose, connected Firebase Authentication and
+            Cloud Firestore, and began integrating GPS and Camera hardware permissions.
           </p>
         </div>
 
         <div class="milestone">
-          <div class="milestone-date">Milestone 2 • Core Feed, CRUD &amp; Media</div>
-          <h3>Live Reviews, Comments &amp; Photo Uploads</h3>
+          <div class="milestone-date">Nov 21 • Milestone 2: Hardware Trackers &amp; External API</div>
+          <h3>Camera/Gallery Uploads, Map Pinning &amp; Restaurant Autocomplete</h3>
           <p>
-            Connected real-time Firestore listeners for the home feed and nested comment threads,
-            added post creation/editing/deletion with ownership checks, and implemented camera + gallery
-            photo uploads using downscaled Base64 encoding.
+            Completed GPS location tagging, <code>osmdroid</code> map pin selection, and camera + gallery
+            photo uploads with image compression. Evaluated Google Places API ($5/1,000 requests) and
+            Overpass API before integrating the free, fast Photon geocoding API with debounced restaurant
+            suggestions.
           </p>
         </div>
 
         <div class="milestone">
-          <div class="milestone-date">Milestone 3 • Mapping, Search &amp; Persistence</div>
-          <h3>Proximity Filtering, Photon API &amp; DataStore</h3>
+          <div class="milestone-date">Nov 28 • Milestone 3: Graceful Degradation, Persistence &amp; Bug Fixes</div>
+          <h3>Offline Fallbacks, DataStore Preferences &amp; UI Polish</h3>
           <p>
-            Added <code>osmdroid</code> map pin selection and mile-radius filtering on the search screen.
-            Migrated restaurant autocomplete from Overpass to the Photon API with debounced non-blocking
-            suggestions, and persisted Dark Mode, default search radius, and default map visibility in DataStore.
+            Added graceful fallbacks when offline or when GPS/Camera permissions are denied, implemented
+            3 persisted user settings in Jetpack DataStore (Dark Mode, default search radius, and default
+            map visibility), and resolved navigation back-stack and state-survival edge cases across
+            rotations and backgrounding.
           </p>
         </div>
 
         <div class="milestone">
-          <div class="milestone-date">Final Release • Polish &amp; APK Packaging</div>
-          <h3>Bug Fixes, Custom Theme &amp; Release Build</h3>
+          <div class="milestone-date">Dec 3 – Final • Production Rules &amp; Release APK</div>
+          <h3>Security Rules Lock-Down, Final QA &amp; Packaging</h3>
           <p>
-            Refined logout back-stack navigation, snapped radius slider increments, applied our custom
-            HoosHungry navy/amber light and dark color schemes, and packaged the final installable APK.
+            Switched Firestore out of test mode into authenticated author-enforced security rules,
+            verified all user flows on clean installs, applied our custom HoosHungry light/dark color
+            palette, and built the final installable release APK.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- 5. FINAL SCREENSHOTS -->
+    <!-- 6. FINAL SCREENSHOTS -->
     <section id="screenshots">
-      <h2>5. Final Screenshots</h2>
+      <h2>6. Final Screenshots</h2>
       <div class="screenshot-grid">
         <figure class="screenshot-card">
           <img src="screenshots/login.png" alt="Login Screen" />
@@ -371,19 +492,23 @@
         </figure>
         <figure class="screenshot-card">
           <img src="screenshots/home_feed.png" alt="Home Feed Screen" />
-          <figcaption>Live Review Feed &amp; Likes</figcaption>
+          <figcaption>Home Feed &amp; Quick Ratings</figcaption>
         </figure>
         <figure class="screenshot-card">
           <img src="screenshots/create_post.png" alt="Create Post Screen" />
-          <figcaption>Create Review, Map Pin &amp; Photo</figcaption>
+          <figcaption>Create Review, GPS Map &amp; Photo</figcaption>
         </figure>
         <figure class="screenshot-card">
-          <img src="screenshots/search_filter.png" alt="Search and Proximity Filter Screen" />
-          <figcaption>Proximity &amp; Keyword Search</figcaption>
+          <img src="screenshots/post_details.png" alt="Post Details and Comments Screen" />
+          <figcaption>Post Details &amp; Comment Thread</figcaption>
         </figure>
         <figure class="screenshot-card">
-          <img src="screenshots/dark_mode_prefs.png" alt="Dark Mode and Preferences" />
-          <figcaption>Dark Mode &amp; DataStore Settings</figcaption>
+          <img src="screenshots/search_filter.png" alt="Search and Radius Filter Screen" />
+          <figcaption>Radius &amp; Tag Search</figcaption>
+        </figure>
+        <figure class="screenshot-card">
+          <img src="screenshots/dark_mode_prefs.png" alt="Dark Mode and DataStore Preferences" />
+          <figcaption>Dark Mode &amp; Persisted Settings</figcaption>
         </figure>
       </div>
     </section>
