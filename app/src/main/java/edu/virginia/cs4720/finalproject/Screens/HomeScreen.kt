@@ -19,6 +19,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import edu.virginia.cs4720.finalproject.DataStorage.Post
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,6 +33,12 @@ fun HomeScreen(
     val posts by viewModel.posts.collectAsState()
     val currentUserId = viewModel.currentUserId ?: ""
 
+    val isDarkTheme by viewModel.isDarkTheme.collectAsState()
+    val defaultRadius by viewModel.defaultRadiusMiles.collectAsState()
+    val showMapByDefault by viewModel.showMapByDefault.collectAsState()
+
+    var showPreferencesDialog by remember { mutableStateOf(false) }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -39,6 +46,9 @@ fun HomeScreen(
                 actions = {
                     IconButton(onClick = onNavigateToSearch) {
                         Icon(Icons.Default.Search, contentDescription = "Search Restaurants")
+                    }
+                    IconButton(onClick = { showPreferencesDialog = true }) {
+                        Icon(Icons.Default.Settings, contentDescription = "Preferences")
                     }
                     IconButton(onClick = onSignOut) {
                         Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Sign Out")
@@ -52,6 +62,18 @@ fun HomeScreen(
             }
         }
     ) { paddingValues ->
+        if (showPreferencesDialog) {
+            PreferencesDialog(
+                isDarkTheme = isDarkTheme,
+                onToggleDarkTheme = { viewModel.toggleDarkTheme(it) },
+                showMapByDefault = showMapByDefault,
+                onToggleShowMapByDefault = { viewModel.setShowMapByDefault(it) },
+                defaultRadiusMiles = defaultRadius,
+                onRadiusChangeFinished = { viewModel.setDefaultRadiusMiles(it) },
+                onDismiss = { showPreferencesDialog = false }
+            )
+        }
+
         if (posts.isEmpty()) {
             Box(
                 modifier = Modifier
@@ -84,6 +106,73 @@ fun HomeScreen(
             }
         }
     }
+}
+
+@Composable
+private fun PreferencesDialog(
+    isDarkTheme: Boolean,
+    onToggleDarkTheme: (Boolean) -> Unit,
+    showMapByDefault: Boolean,
+    onToggleShowMapByDefault: (Boolean) -> Unit,
+    defaultRadiusMiles: Float,
+    onRadiusChangeFinished: (Float) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var draftRadius by remember(defaultRadiusMiles) { mutableStateOf(defaultRadiusMiles) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Preferences", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Dark Mode", style = MaterialTheme.typography.bodyLarge)
+                    Switch(
+                        checked = isDarkTheme,
+                        onCheckedChange = onToggleDarkTheme
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Show Map by Default", style = MaterialTheme.typography.bodyLarge)
+                    Switch(
+                        checked = showMapByDefault,
+                        onCheckedChange = onToggleShowMapByDefault
+                    )
+                }
+
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "Default Search Radius: ${draftRadius.roundToInt()} miles",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Slider(
+                        value = draftRadius,
+                        onValueChange = { draftRadius = it.roundToInt().toFloat() },
+                        onValueChangeFinished = { onRadiusChangeFinished(draftRadius) },
+                        valueRange = 1f..20f,
+                        steps = 19
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Done")
+            }
+        }
+    )
 }
 
 @Composable

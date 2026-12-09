@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,6 +38,20 @@ fun SearchScreen(
     // Custom search center coordinates (defaults to user's live location or UVA Lawn)
     var searchLatitude by remember { mutableStateOf<Double?>(null) }
     var searchLongitude by remember { mutableStateOf<Double?>(null) }
+
+    val savedRadius by viewModel.defaultRadiusMiles.collectAsState()
+    val savedShowMap by viewModel.showMapByDefault.collectAsState()
+
+
+    var hasInitializedPrefs by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(savedRadius, savedShowMap) {
+        if (!hasInitializedPrefs) {
+            maxDistanceMiles = savedRadius
+            showMapPicker = savedShowMap
+            hasInitializedPrefs = true
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.fetchUserLocation(context)
@@ -77,7 +92,12 @@ fun SearchScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { showMapPicker = !showMapPicker }) {
+                    IconButton(
+                        onClick = {
+                            val next = !showMapPicker
+                            showMapPicker = next
+                            viewModel.setShowMapByDefault(next)
+                        }) {
                         Icon(
                             imageVector = Icons.Default.LocationOn,
                             contentDescription = "Toggle Map Pin",
@@ -135,12 +155,13 @@ fun SearchScreen(
             // Proximity Filter Slider
             Column {
                 Text(
-                    text = "Max Distance: ${maxDistanceMiles.toInt()} miles from search center",
+                    text = "Max Distance: ${maxDistanceMiles.roundToInt()} miles from search center",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Slider(
                     value = maxDistanceMiles,
-                    onValueChange = { maxDistanceMiles = it },
+                    onValueChange = { maxDistanceMiles = it.roundToInt().toFloat() },
+                    onValueChangeFinished = { viewModel.setDefaultRadiusMiles(maxDistanceMiles) },
                     valueRange = 1f..20f,
                     steps = 19
                 )

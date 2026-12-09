@@ -218,4 +218,30 @@ class AppViewModel( val themePreferences: ThemePreferences) : ViewModel() {
             themePreferences.setDarkTheme(enabled)
         }
     }
+
+    val defaultRadiusMiles: StateFlow<Float> = themePreferences.defaultRadiusMiles
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 5.0f
+        )
+
+    val showMapByDefault: StateFlow<Boolean> = themePreferences.showMapByDefault
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false
+        )
+
+    fun setDefaultRadiusMiles(radius: Float) {
+        viewModelScope.launch {
+            themePreferences.setDefaultRadiusMiles(radius)
+        }
+    }
+
+    fun setShowMapByDefault(showMap: Boolean) {
+        viewModelScope.launch {
+            themePreferences.setShowMapByDefault(showMap)
+        }
+    }
 }
