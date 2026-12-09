@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HoosHungry — Project Blog & Capstone Showcase</title>
+  <style>
+    :root {
+      --navy: #1A365D;
+      --navy-dark: #0F2340;
+      --amber: #C05621;
+      --bg: #FCFBF7;
+      --card: #FFFFFF;
+      --border: #E5DEC9;
+      --text: #1E1B16;
+      --muted: #5A534A;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #FFFFFF;
+      padding: 3.5rem 1.5rem 2.75rem;
+      text-align: center;
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    header p {
+      max-width: 660px;
+      margin: 0 auto 1.5rem;
+      color: #E2E8F0;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      font-size: 0.9rem;
+    }
+
+    nav a {
+      color: #CBD5E1;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      color: #FFFFFF;
+      text-decoration: underline;
+    }
+
+    .cta-group {
+      display: flex;
+      gap: 0.85rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.7rem 1.3rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary {
+      background-color: var(--amber);
+      color: #FFFFFF;
+    }
+
+    .btn-secondary {
+      background-color: #FFFFFF;
+      color: var(--navy);
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    section {
+      margin-bottom: 3rem;
+    }
+
+    h2 {
+      font-size: 1.55rem;
+      color: var(--navy);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.45rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card h3 {
+      color: var(--navy);
+      font-size: 1.1rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .card p, .card li {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Pitch Slides Embed / Link Box */
+    .slides-box {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .slides-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #F1ECE1;
+    }
+
+    /* Milestone Timeline */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .milestone {
+      border-left: 4px solid var(--amber);
+      padding-left: 1.1rem;
+    }
+
+    .milestone-date {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--amber);
+      margin-bottom: 0.2rem;
+    }
+
+    /* Screenshots Gallery */
+    .screenshot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .screenshot-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+      text-align: center;
+    }
+
+    .screenshot-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 0.6rem;
+      display: block;
+    }
+
+    .screenshot-card figcaption {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="badge">CS 4720 Android Capstone • UVA &amp; Charlottesville</div>
+    <h1>HoosHungry</h1>
+    <p>
+      A local food discovery and restaurant review Android app built for UVA students
+      and the Charlottesville community.
+    </p>
+    <nav>
+      <a href="#idea">The Idea</a>
+      <a href="#slides">Pitch Slides</a>
+      <a href="#team">Team</a>
+      <a href="#milestones">Milestone Blog</a>
+      <a href="#screenshots">Screenshots</a>
+    </nav>
+    <div class="cta-group">
+      <a class="btn btn-primary" href="https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download/HoosHungry.apk">
+        Download APK
+      </a>
+      <a class="btn btn-secondary" href="https://github.com/YOUR_USERNAME/YOUR_REPO">
+        GitHub Repository
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. THE IDEA -->
+    <section id="idea">
+      <h2>1. The Idea</h2>
+      <div class="card">
+        <p style="margin-bottom: 0.85rem;">
+          Finding reliable, student-tested food recommendations around UVA Grounds, The Corner,
+          and Downtown Charlottesville can be hit-or-miss on generic review platforms.
+          <strong>HoosHungry</strong> gives UVA students a dedicated space to share quick food
+          reviews, star ratings, and real dish photos tagged to exact local spots.
+        </p>
+        <p>
+          Users can authenticate with Email/Password or Google Sign-In, browse a live community
+          feed with likes, dislikes, and comment threads, filter reviews by keyword and mile
+          radius using an interactive <code>osmdroid</code> map, and customize persisted settings
+          (Dark Mode, default search radius, and default map visibility) via Jetpack DataStore.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. PITCH SLIDES -->
+    <section id="slides">
+      <h2>2. Pitch Slides</h2>
+      <div class="card slides-box">
+        <p>
+          Review our initial project pitch deck outlining the problem space, target users,
+          core user stories, and planned architecture:
+        </p>
+        <!-- Option A: Link directly to a PDF in your repo (e.g., slides/pitch.pdf) or Google Slides -->
+        <div>
+          <a class="btn btn-primary" href="slides/HoosHungry_Pitch_Slides.pdf" target="_blank">
+            Open Pitch Slides (PDF)
+          </a>
+        </div>
+        <!-- Option B: If using Google Slides (File -> Share -> Publish to web -> Embed), uncomment below:
+        <iframe class="slides-frame" src="YOUR_GOOGLE_SLIDES_EMBED_URL" allowfullscreen></iframe>
+        -->
+      </div>
+    </section>
+
+    <!-- 3. TEAM AND WHO-DID-WHAT -->
+    <section id="team">
+      <h2>3. Team &amp; Who-Did-What</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Team Member 1 Name</h3>
+          <p style="margin-bottom: 0.5rem;"><strong>Role:</strong> Backend, Auth &amp; Database</p>
+          <p>
+            Implemented Firebase Authentication (Email/Password &amp; Google Credential Manager),
+            Firestore real-time post/comment streams, transactional like/dislike counters, and
+            security rules.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Team Member 2 Name</h3>
+          <p style="margin-bottom: 0.5rem;"><strong>Role:</strong> Maps, Location &amp; External API</p>
+          <p>
+            Integrated <code>osmdroid</code> interactive map pin selection, FusedLocationProvider
+            GPS tagging, radius distance filtering, and Retrofit autocomplete via the Photon geocoding API.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Team Member 3 Name</h3>
+          <p style="margin-bottom: 0.5rem;"><strong>Role:</strong> UI/UX, Camera &amp; Persistence</p>
+          <p>
+            Built Jetpack Compose screens, Material 3 custom theming, camera and gallery image
+            capture with Base64 compression, and Jetpack DataStore user preferences.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. RUNNING BLOG / MILESTONE UPDATES -->
+    <section id="milestones">
+      <h2>4. Project Blog &amp; Milestone Updates</h2>
+      <div class="card timeline">
+        <div class="milestone">
+          <div class="milestone-date">Milestone 1 • Project Pitch &amp; Setup</div>
+          <h3>Architecture &amp; Navigation Scaffold</h3>
+          <p>
+            Defined core user stories, set up the MVVM project structure in Kotlin with Jetpack
+            Compose, configured Firebase Auth/Firestore, and built the initial Navigation Compose graph.
+          </p>
+        </div>
+
+        <div class="milestone">
+          <div class="milestone-date">Milestone 2 • Core Feed, CRUD &amp; Media</div>
+          <h3>Live Reviews, Comments &amp; Photo Uploads</h3>
+          <p>
+            Connected real-time Firestore listeners for the home feed and nested comment threads,
+            added post creation/editing/deletion with ownership checks, and implemented camera + gallery
+            photo uploads using downscaled Base64 encoding.
+          </p>
+        </div>
+
+        <div class="milestone">
+          <div class="milestone-date">Milestone 3 • Mapping, Search &amp; Persistence</div>
+          <h3>Proximity Filtering, Photon API &amp; DataStore</h3>
+          <p>
+            Added <code>osmdroid</code> map pin selection and mile-radius filtering on the search screen.
+            Migrated restaurant autocomplete from Overpass to the Photon API with debounced non-blocking
+            suggestions, and persisted Dark Mode, default search radius, and default map visibility in DataStore.
+          </p>
+        </div>
+
+        <div class="milestone">
+          <div class="milestone-date">Final Release • Polish &amp; APK Packaging</div>
+          <h3>Bug Fixes, Custom Theme &amp; Release Build</h3>
+          <p>
+            Refined logout back-stack navigation, snapped radius slider increments, applied our custom
+            HoosHungry navy/amber light and dark color schemes, and packaged the final installable APK.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FINAL SCREENSHOTS -->
+    <section id="screenshots">
+      <h2>5. Final Screenshots</h2>
+      <div class="screenshot-grid">
+        <figure class="screenshot-card">
+          <img src="screenshots/login.png" alt="Login Screen" />
+          <figcaption>Login &amp; Google Sign-In</figcaption>
+        </figure>
+        <figure class="screenshot-card">
+          <img src="screenshots/home_feed.png" alt="Home Feed Screen" />
+          <figcaption>Live Review Feed &amp; Likes</figcaption>
+        </figure>
+        <figure class="screenshot-card">
+          <img src="screenshots/create_post.png" alt="Create Post Screen" />
+          <figcaption>Create Review, Map Pin &amp; Photo</figcaption>
+        </figure>
+        <figure class="screenshot-card">
+          <img src="screenshots/search_filter.png" alt="Search and Proximity Filter Screen" />
+          <figcaption>Proximity &amp; Keyword Search</figcaption>
+        </figure>
+        <figure class="screenshot-card">
+          <img src="screenshots/dark_mode_prefs.png" alt="Dark Mode and Preferences" />
+          <figcaption>Dark Mode &amp; DataStore Settings</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    HoosHungry • CS 4720 Final Project • University of Virginia
+  </footer>
+</body>
+</html>
