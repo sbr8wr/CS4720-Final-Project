@@ -10,7 +10,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.LocationServices
 import edu.virginia.cs4720.finalproject.DataStorage.FirestoreRepository
-import edu.virginia.cs4720.finalproject.DataStorage.OverpassApiService
+import edu.virginia.cs4720.finalproject.DataStorage.PhotonApiService
 import edu.virginia.cs4720.finalproject.DataStorage.Post
 import edu.virginia.cs4720.finalproject.DataStorage.RestaurantElement
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,8 +18,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import edu.virginia.cs4720.finalproject.DataStorage.ThemePreferences
 
-class AppViewModel : ViewModel() {
+class AppViewModel( val themePreferences: ThemePreferences) : ViewModel() {
     private val repository = FirestoreRepository()
 
     // Auth states
@@ -72,18 +73,52 @@ class AppViewModel : ViewModel() {
     }
 
     // Search Charlottesville restaurants via OpenStreetMap Overpass API
+    private var searchJob: kotlinx.coroutines.Job? = null
+
     fun searchRestaurants(query: String) {
-        viewModelScope.launch {
+        searchJob?.cancel()
+        val trimmed = query.trim()
+        if (trimmed.length < 2) {
+            restaurantSuggestions = emptyList()
+            isSearchingRestaurants = false
+            return
+        }
+
+        searchJob = viewModelScope.launch {
+            kotlinx.coroutines.delay(300) // Wait briefly so typing stays smooth
             isSearchingRestaurants = true
             try {
-                val response = OverpassApiService.instance.getCharlottesvilleRestaurants()
-                // Filter elements that have a name matching the query
-                restaurantSuggestions = response.elements.filter { element ->
-                    val name = element.tags?.get("name") ?: ""
-                    name.contains(query, ignoreCase = true)
-                }
+                val response = PhotonApiService.instance.searchPlaces(
+                    query = trimmed,
+                    lat = currentLatitude ?: 38.0336,
+                    lon = currentLongitude ?: -78.5080,
+                    limit = 6
+                )
+
+                val foodCategories = setOf("restaurant", "cafe", "fast_food", "bar", "pub", "bakery", "ice_cream")
+
+                restaurantSuggestions = response.features
+                    .filter { feature ->
+                        val name = feature.properties.name
+                        val category = feature.properties.osm_value?.lowercase()
+                        !name.isNullOrBlank() && (category in foodCategories || feature.properties.osm_key == "amenity")
+                    }
+                    .take(5)
+                    .mapIndexed { index, feature ->
+                        RestaurantElement(
+                            id = index.toLong(),
+                            lat = feature.geometry.coordinates.getOrNull(1),
+                            lon = feature.geometry.coordinates.getOrNull(0),
+                            tags = mapOf(
+                                "name" to (feature.properties.name ?: ""),
+                                "cuisine" to (feature.properties.osm_value ?: "Restaurant")
+                            )
+                        )
+                    }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
-                android.util.Log.e("OverpassError", "Failed to fetch restaurants: ${e.message}", e)
+                android.util.Log.e("AppViewModel", "Search failed: ${e.localizedMessage}", e)
                 restaurantSuggestions = emptyList()
             } finally {
                 isSearchingRestaurants = false
@@ -117,7 +152,6 @@ class AppViewModel : ViewModel() {
                 onSuccess()
             } catch (e: Exception) {
                 android.util.Log.e("AppViewModel", "Failed to create post: ${e.localizedMessage}", e)
-                // This will print the exact reason to your Logcat clearly
             }
         }
     }
@@ -168,9 +202,20 @@ class AppViewModel : ViewModel() {
                     imageBase64 = imageBase64
                 )
                 onSuccess()
-            } catch (e: Exception) {
-                // Fill in if issues. Not Needed?
-            }
+            } catch (e: Exception) { }
+        }
+    }
+
+    val isDarkTheme: StateFlow<Boolean> = themePreferences.isDarkTheme
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false
+        )
+
+    fun toggleDarkTheme(enabled: Boolean) {
+        viewModelScope.launch {
+            themePreferences.setDarkTheme(enabled)
         }
     }
 }

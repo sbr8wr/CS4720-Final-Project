@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -24,9 +25,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import edu.virginia.cs4720.finalproject.DataStorage.RestaurantElement
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreatePostScreen(
@@ -47,23 +48,7 @@ fun CreatePostScreen(
 
     var showDropdown by remember { mutableStateOf(false) }
 
-    // Fetch GPS location on launch and load post if editing
-    LaunchedEffect(Unit) {
-        viewModel.fetchUserLocation(context)
-        if (isEditing && editPostId != null) {
-            val post = viewModel.posts.first().find { it.id == editPostId }
-            if (post != null) {
-                restaurantName = post.restaurantName
-                cuisine = post.cuisine
-                reviewText = post.reviewText
-                rating = post.rating
-                imageBase64 = post.imageBase64
-                capturedBitmap = ImageUtils.base64ToBitmap(post.imageBase64)
-            }
-        }
-    }
-
-// Location runtime permission launcher
+    // Location runtime permission launcher
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -76,7 +61,7 @@ fun CreatePostScreen(
         }
     }
 
-    // Request location permissions on launch
+    // Request location permissions on launch and load existing post if editing
     LaunchedEffect(Unit) {
         val fineLocationCheck = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
         val coarseLocationCheck = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -164,7 +149,6 @@ fun CreatePostScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        // Constrain map height so it doesn't overlap text fields
                         LocationPickerMap(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -178,19 +162,16 @@ fun CreatePostScreen(
                     }
                 }
             }
-            // Restaurant Name with OpenStreetMap autocomplete
+
+            // Restaurant Name with non-blocking autocomplete suggestions
             item {
-                Box(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     OutlinedTextField(
                         value = restaurantName,
-                        onValueChange = {
-                            restaurantName = it
-                            if (it.length >= 2) {
-                                viewModel.searchRestaurants(it)
-                                showDropdown = true
-                            } else {
-                                showDropdown = false
-                            }
+                        onValueChange = { newValue ->
+                            restaurantName = newValue
+                            showDropdown = newValue.length >= 2
+                            viewModel.searchRestaurants(newValue)
                         },
                         label = { Text("Restaurant Name (Charlottesville)") },
                         modifier = Modifier.fillMaxWidth(),
@@ -201,22 +182,44 @@ fun CreatePostScreen(
                     )
 
                     if (showDropdown && viewModel.restaurantSuggestions.isNotEmpty()) {
-                        DropdownMenu(
-                            expanded = showDropdown,
-                            onDismissRequest = { showDropdown = false },
-                            modifier = Modifier.fillMaxWidth(0.9f)
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                         ) {
-                            viewModel.restaurantSuggestions.forEach { element: RestaurantElement ->
-                                val name = element.tags?.get("name") ?: "Unknown Restaurant"
-                                val type = element.tags?.get("cuisine") ?: "Restaurant"
-                                DropdownMenuItem(
-                                    text = { Text("$name ($type)") },
-                                    onClick = {
-                                        restaurantName = name
-                                        cuisine = type
-                                        showDropdown = false
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                viewModel.restaurantSuggestions.forEach { element ->
+                                    val name = element.tags?.get("name") ?: "Unknown Restaurant"
+                                    val type = element.tags?.get("cuisine") ?: "Restaurant"
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                restaurantName = name
+                                                if (cuisine.isBlank() && type != "Restaurant") {
+                                                    cuisine = type
+                                                }
+                                                showDropdown = false
+                                            }
+                                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = name,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Medium,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Text(
+                                            text = type,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
                                     }
-                                )
+                                    HorizontalDivider()
+                                }
                             }
                         }
                     }
@@ -316,7 +319,6 @@ fun CreatePostScreen(
                             return@Button
                         }
 
-                        // Explicitly launch in coroutineScope so suspend functions execute properly
                         coroutineScope.launch {
                             if (isEditing && editPostId != null) {
                                 viewModel.updatePost(

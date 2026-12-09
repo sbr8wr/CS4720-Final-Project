@@ -98,4 +98,7 @@ dependencies {
 //    implementation("com.google.android.libraries.places:places:4.0.0") <- Removed: Wanted $30 Prepayment, Switched to Overpass API.
 //    implementation("com.google.maps.android:maps-compose:6.1.2")
     implementation("org.osmdroid:osmdroid-android:6.1.18")
+
+    // Datastore
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
 }

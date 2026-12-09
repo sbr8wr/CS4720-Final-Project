@@ -36,7 +36,10 @@ fun AppNavGraph(appViewModel: AppViewModel = viewModel()) {
                 onSignOut = {
                     FirebaseAuth.getInstance().signOut()
                     navController.navigate("login") {
-                        popUpTo("home") { inclusive = true }
+                        popUpTo(navController.graph.startDestinationId) {
+                            inclusive = false
+                        }
+                        launchSingleTop = true
                     }
                 }
             )
