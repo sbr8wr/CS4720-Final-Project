@@ -3,6 +3,9 @@ package edu.virginia.cs4720.finalproject.Screens
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.ImageDecoder
+import android.os.Build
+import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -97,6 +101,27 @@ fun CreatePostScreen(
         if (bitmap != null) {
             capturedBitmap = bitmap
             imageBase64 = ImageUtils.bitmapToBase64(bitmap)
+        }
+    }
+
+    // Gallery picker launcher contract (no extra permission needed for GetContent)
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    val source = ImageDecoder.createSource(context.contentResolver, uri)
+                    ImageDecoder.decodeBitmap(source)
+                } else {
+                    @Suppress("DEPRECATION")
+                    MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
+                }
+                capturedBitmap = bitmap
+                imageBase64 = ImageUtils.bitmapToBase64(bitmap)
+            } catch (e: Exception) {
+                Toast.makeText(context, "Failed to load image: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -258,7 +283,7 @@ fun CreatePostScreen(
                 }
             }
 
-            // Camera capture button & preview with runtime permission check
+            // Camera capture & gallery upload buttons with preview
             item {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -267,7 +292,7 @@ fun CreatePostScreen(
                     if (capturedBitmap != null) {
                         Image(
                             bitmap = capturedBitmap!!.asImageBitmap(),
-                            contentDescription = "Captured Photo",
+                            contentDescription = "Selected Food Photo",
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(200.dp),
@@ -276,23 +301,37 @@ fun CreatePostScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                     }
 
-                    OutlinedButton(
-                        onClick = {
-                            val permissionCheck = ContextCompat.checkSelfPermission(
-                                context,
-                                Manifest.permission.CAMERA
-                            )
-                            if (permissionCheck == PackageManager.PERMISSION_GRANTED) {
-                                cameraLauncher.launch(null)
-                            } else {
-                                permissionLauncher.launch(Manifest.permission.CAMERA)
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth()
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Default.CameraAlt, contentDescription = "Camera")
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(if (capturedBitmap == null) "Take Food Photo" else "Retake Photo")
+                        OutlinedButton(
+                            onClick = {
+                                val permissionCheck = ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.CAMERA
+                                )
+                                if (permissionCheck == PackageManager.PERMISSION_GRANTED) {
+                                    cameraLauncher.launch(null)
+                                } else {
+                                    permissionLauncher.launch(Manifest.permission.CAMERA)
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Default.CameraAlt, contentDescription = "Camera")
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(if (capturedBitmap == null) "Take Photo" else "Retake")
+                        }
+
+                        OutlinedButton(
+                            onClick = { galleryLauncher.launch("image/*") },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Default.PhotoLibrary, contentDescription = "Upload Photo")
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Upload")
+                        }
                     }
                 }
             }
